@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+bin/
+projects/
+brands/*
+!brands/*/
+brands/*/*
+!brands/*/BRAND.md
+.DS_Store
+.hyperframes/
