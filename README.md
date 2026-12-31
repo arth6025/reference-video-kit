@@ -63,7 +63,7 @@ After that, just ask: *"Make a 9:16 version." "Cut it to 15 seconds." "Swap the 
 
 ## 3. Give notes on exact frames
 
-"The logo feels late" is hard to fix. **"0:04.5, logo should land here"** is easy. There are three ways to give notes like that.
+"The logo feels late" is hard to fix. **"0:04.5, logo should land here"** is easy. There are four ways to give notes like that.
 
 ### A. Straight in Claude Code (fastest)
 
@@ -85,7 +85,12 @@ frame 210 wrong red, use the brand red
 Drawings don't come through in the export. If a drawing matters, use **Print Comments → save as PDF** and drop that in too.
 The free Frame.io plan covers 2 members, 2 projects and 2 GB. Check that your plan includes comment export.
 
-### C. HyperFrames Studio (point at the thing itself)
+### C. Our own review page (like Frame.io, no extra account)
+
+If a video has been shared as a peakst8 review page: pause, type or draw on the frame, then press **Copy my notes**.
+Paste the whole message into Claude Code and say *"fix these notes"*. The exact frames and the drawings come through.
+
+### D. HyperFrames Studio (point at the thing itself)
 
 For videos made in step 2. Open the project's `video` folder in the [HyperFrames Studio app](https://hyperframes.heygen.com/studio-app/existing-project) (needs a HeyGen sign-in).
 

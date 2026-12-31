@@ -3,6 +3,7 @@
 // Reads a Frame.io CSV or text export, or plain lines such as:
 //   0:04.5 logo should land here          00:00:12:08 hold two frames longer
 //   frame 135 wrong red                   0:06-0:08 too slow, match the reference
+// Also reads the message copied from our review page ("Copy my notes"), drawings included.
 // Four-part times are HH:MM:SS:FF. Writes <dir>/note-01.jpg …, notes.md (a checklist) and notes.json.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -47,8 +48,23 @@ const parseCSV = s => {
   return rows.filter(r => r.some(x => x.trim()));
 };
 const raw = readFileSync(file, "utf8").replace(/^\uFEFF/, "");
-const notes = [], skipped = [];
-if (/\.csv$/i.test(file)) {
+const notes = [], skipped = [], clamp = v => Math.min(1, Math.max(0, +v || 0));
+// The review page's own times read minutes:seconds.FRAMES (0:15.15 is 15 seconds and 15 frames), always at 30 fps.
+// The coded block at the end of its message holds the exact frames and the drawings, so use that when it is there.
+const blocks = [...raw.matchAll(/REEL:([A-Za-z0-9+/=.\s]+?):END/g)], page = blocks.length > 0 || /^Reel notes from /m.test(raw), PAGE_FPS = 30;
+if (page && !blocks.length) {
+  for (const m of raw.matchAll(/^\s*\d+\.\s*\[(\d+):(\d\d)\.(\d\d)(?:\s*[-–—]\s*(\d+):(\d\d)\.(\d\d))?\]\s*(.*)$/gm)) {
+    const t = (a, b, c) => +a * 60 + +b + +c / PAGE_FPS;
+    notes.push({ a: t(m[1], m[2], m[3]), b: m[4] ? t(m[4], m[5], m[6]) : null, text: m[7].trim(), who: "" });
+  }
+} else if (page) {
+  for (const b of blocks) for (const part of b[1].replace(/\s/g, "").split(".")) {
+    let d; try { d = JSON.parse(Buffer.from(part, "base64").toString("utf8")); } catch { console.error("PART_OF_MESSAGE_MISSING: ask for the whole message to be copied again."); process.exit(2); }
+    let draw = d.draw; try { if (typeof draw === "string") draw = JSON.parse(draw); } catch { draw = []; }
+    draw = (Array.isArray(draw) ? draw : []).filter(Array.isArray).slice(0, 60).map(l => l.slice(0, 600).map(q => [clamp(q?.[0]), clamp(q?.[1])])).filter(l => l.length);
+    notes.push({ a: Math.max(0, Math.round(+d.from || 0)) / PAGE_FPS, b: d.to ? Math.round(+d.to || 0) / PAGE_FPS : null, text: String(d.text || "").trim(), who: String(d.by || ""), cut: d.cut === "16x9" ? "16x9" : "9x16", both: d.both !== false, draw });
+  }
+} else if (/\.csv$/i.test(file)) {
   const rows = parseCSV(raw), head = rows[0].map(h => h.trim().toLowerCase());
   const col = (...res) => { for (const re of res) { const i = head.findIndex(h => re.test(h)); if (i >= 0) return i; } return -1; };
   const cText = col(/^(comment|comments|text|note|notes|message|body)$/, /^comment (text|body)$/, /description/);
@@ -82,7 +98,7 @@ const base = vids.find(v => v.name === "OURS") || vids[0], bw = base.h > base.w 
 const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
 const step = 3 / FPS, json = [];
 let md = `# Frame notes\n\nEach picture shows the same moment in every video. Columns: three frames before, the frame, three frames after (for a range: start, middle, end).\n\n`;
-notes.forEach((n, i) => {
+for (const [i, n] of notes.entries()) {
   const id = String(i + 1).padStart(2, "0"), range = n.b !== null && n.b > n.a;
   const times = range ? [n.a, (n.a + n.b) / 2, n.b] : [n.a - step, n.a, n.a + step];
   const inputs = [], parts = [];
@@ -99,10 +115,24 @@ notes.forEach((n, i) => {
   const rows = vids.map((_, r) => `[c${r * 3}][c${r * 3 + 1}][c${r * 3 + 2}]hstack=3[r${r}]`);
   const stack = vids.length > 1 ? `${vids.map((_, r) => `[r${r}]`).join("")}vstack=${vids.length}[o]` : `[r0]null[o]`;
   execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...inputs, "-filter_complex", [...parts, ...rows, stack].join(";"), "-map", "[o]", "-frames:v", "1", "-q:v", "3", join(out, `note-${id}.jpg`)]);
+  // the reviewer's drawing goes on our frame, if it was made on this format
+  let drawn = "";
+  if (n.draw?.length) {
+    const row = vids.findIndex(v => v.name === "OURS");
+    if (row < 0 || (n.cut === "16x9") !== (base.w > base.h)) drawn = `\n- Has a drawing, made on the ${n.cut} version. Open that version to see it.`;
+    else {
+      const ox = range ? 0 : bw, oy = row * bh, w = bw * 3, h = bh * vids.length;
+      const line = l => l.map(([x, y], j) => `${j ? "L" : "M"}${(ox + x * bw).toFixed(1)} ${(oy + y * bh).toFixed(1)}`).join("") + (l.length === 1 ? "h.1" : "");
+      const paths = [["#000", 9], ["#f4b63f", 5]].map(([c, sw]) => `<g fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${n.draw.map(l => `<path d="${line(l)}"/>`).join("")}</g>`).join("");
+      const pic = join(out, `note-${id}.jpg`), { default: sharp } = await import("sharp");
+      writeFileSync(pic, await sharp(readFileSync(pic)).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${paths}</svg>`) }]).jpeg({ quality: 88 }).toBuffer());
+      drawn = "\n- The reviewer's drawing is on our frame, in yellow.";
+    }
+  }
   const when = range ? `${fmt(n.a)} to ${fmt(n.b)} (frames ${Math.round(n.a * FPS)} to ${Math.round(n.b * FPS)})` : `${fmt(n.a)} (frame ${Math.round(n.a * FPS)})`;
-  md += `## ${i + 1}. ${when}\n\n- [ ] ${n.text || "(no words: look at the frame)"}${n.who ? ` (${n.who})` : ""}\n- Picture: note-${id}.jpg${late.length ? `\n- This moment is after the end of: ${late.join(", ")}. Its last frame is shown.` : ""}\n- What changed: \n\n`;
-  json.push({ n: i + 1, start: +n.a.toFixed(3), end: n.b, frame: Math.round(n.a * FPS), text: n.text, who: n.who, picture: `note-${id}.jpg` });
-});
+  md += `## ${i + 1}. ${when}\n\n- [ ] ${n.text || "(no words: look at the frame)"}${n.who ? ` (${n.who})` : ""}\n- Picture: note-${id}.jpg${drawn}${n.cut && !n.both ? `\n- Only for the ${n.cut} version.` : ""}${late.length ? `\n- This moment is after the end of: ${late.join(", ")}. Its last frame is shown.` : ""}\n- What changed: \n\n`;
+  json.push({ n: i + 1, start: +n.a.toFixed(3), end: n.b, frame: Math.round(n.a * FPS), text: n.text, who: n.who, picture: `note-${id}.jpg`, cut: n.cut, both: n.both, draw: n.draw });
+}
 if (skipped.length) md += `## No time given\n\n${skipped.map(s => `- [ ] ${s}`).join("\n")}\n`;
 // a second pass with --after keeps the filled-in checklist
 const mdFile = join(out, opt.after && existsSync(join(out, "notes.md")) ? "notes-after.md" : "notes.md");
