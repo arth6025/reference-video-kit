@@ -1,7 +1,7 @@
 {
   "name": "reference-video-kit",
-  "version": "0.1.0",
-  "description": "Peakst8: paste any reference video into Claude Code, get the same format back as a Peakst8 MP4 (HyperFrames).",
+  "version": "0.2.0",
+  "description": "Peakst8: replicate a reference video, make the Peakst8 version of it, and fix it from frame-by-frame notes (Claude Code + HyperFrames).",
   "scripts": {
     "setup": "bash setup.sh",
     "doctor": "bash -c \"source scripts/env.sh && hyperframes doctor\""
@@ -10,7 +10,8 @@
   "dependencies": {
     "ffmpeg-static": "^5.3.0",
     "ffprobe-static": "^3.1.0",
-    "hyperframes": "^0.8.181"
+    "hyperframes": "^0.8.181",
+    "puppeteer-core": "^25.15.0"
   },
   "private": true,
   "engines": {

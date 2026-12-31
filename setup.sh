@@ -46,20 +46,16 @@ npx hyperframes skills update general-video product-launch-video >/dev/null
 
 mkdir -p brands projects
 
-say "Making /reference-video available in every Claude Code session"
-GLOBAL="$HOME/.claude/skills/reference-video"
-mkdir -p "$GLOBAL"
-cat > "$GLOBAL/SKILL.md" <<EOF
----
-name: reference-video
-description: Remake any reference video as a Peakst8 video (installed from the kit at $PWD). Use when someone pastes an x.com / LinkedIn / YouTube / Instagram video link, or says "make a video like this", "reference this video", "copy this format" or "remake this ad for us".
-argument-hint: <video link or file> [what the video should be about]
----
-
-The kit is installed at \`$PWD\` (KIT=$PWD), whatever folder this session was opened in.
-Read \`$PWD/.claude/skills/reference-video/SKILL.md\` and follow it exactly, with KIT=$PWD.
-All outputs go to \`$PWD/projects/\`. When you hand over the finished MP4, give its full path.
-EOF
+say "Making the kit's commands available in every Claude Code session"
+for skill in reference-video redraw-film frame-notes; do
+  src="$PWD/.claude/skills/$skill/SKILL.md"; dest="$HOME/.claude/skills/$skill"
+  mkdir -p "$dest"
+  { echo "---"; grep -m1 '^name:' "$src"; grep -m1 '^description:' "$src"; grep -m1 '^argument-hint:' "$src"; echo "---"; echo
+    echo "The kit is installed at \`$PWD\` (KIT=$PWD), whatever folder this session was opened in."
+    echo "Read \`$src\` and follow it exactly, with KIT=$PWD."
+    echo "All outputs go to \`$PWD/projects/\`. When you hand over a finished file, give its full path."
+  } > "$dest/SKILL.md"
+done
 
 say "Health check"
 npx hyperframes doctor 2>&1 | grep -E "✓|✗" | grep -v -E "Docker|whisper|Kokoro|MusicGen" || true
@@ -70,7 +66,9 @@ cat <<'EOF'
 
 Next: open a NEW Claude Code session (any folder) and type
 
-    /reference-video <x.com / LinkedIn / YouTube / Instagram video link>
+    /redraw-film <video link>        replicate it in code
+    /reference-video <video link>    make our version of it
+    /frame-notes                     fix it from frame-by-frame notes
 
 Videos are saved in this folder's projects/ directory.
 EOF

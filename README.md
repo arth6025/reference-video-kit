@@ -1,103 +1,146 @@
 # Peakst8 Reference Video Kit
 
-**For the Peakst8 team: paste a video you like and get the same format back as a Peakst8 video (MP4).**
-All of it runs inside Claude Code. You don't need a video editor, a Studio app or a HeyGen account.
+**Pick a video you love. Replicate it. Make it ours. Fix it frame by frame.**
+
+You do all of it by talking to Claude Code. No video editor needed.
 
 ```
-x.com / LinkedIn / YouTube / Instagram link ─▶ Claude breaks it into scenes ─▶ storyboard (you approve) ─▶ Peakst8 MP4
-                                                 + Peakst8's look, fonts, logo and voice (already set up in brands/peakst8)
+pick a video  →  1. replicate it in code  →  2. make the Peakst8 version  →  3. notes on exact frames  →  Claude fixes them  →  post
 ```
 
-The Peakst8 brand is built in: logo, the **Spotlight** look (black + red, from peakst8.club) and the **App** look (blue, from the app),
-Outfit type and real Peakst8 lines. See [`brands/peakst8/BRAND.md`](brands/peakst8/BRAND.md). You only bring the reference video.
-
-Under the hood: [HyperFrames](https://github.com/heygen-com/hyperframes) (open source, Apache-2.0) renders HTML into video,
-`yt-dlp` downloads the reference, and `ffmpeg` cuts it into frames Claude can read.
-Everything installs inside this folder; nothing needs admin rights.
+| Step | Type this | You get |
+|---|---|---|
+| 1. Replicate | `/redraw-film <link>` | The film on the left, the same film drawn in code on the right |
+| 2. Make it ours | `/reference-video <link> about <topic>` | A Peakst8 MP4 with the same pacing, layout and motion |
+| 3. Frame notes | `/frame-notes` and your notes | Every note checked against the reference at that exact frame, then fixed |
 
 ---
 
-## 1. Set it up (once, ~3 minutes)
+## Set it up (once, about 3 minutes)
 
-Open **Claude Code** (desktop app or terminal) and paste:
+You need **Claude Code** and **Node 20 or newer** ([nodejs.org](https://nodejs.org), pick LTS). Works on a Mac or Linux.
+
+Paste this into Claude Code:
 
 > Clone https://github.com/arth6025/reference-video-kit and set it up.
 
-Claude clones the repo, runs `setup.sh`, and tells you when it's ready. Then **start a new Claude Code session**. After that,
-`/reference-video` works from any folder, and finished videos are saved in `reference-video-kit/projects/`.
+When it says **"Setup complete"**, open a **new** Claude Code session. The three commands now work from any folder.
 
-Requirements: a Mac (or Linux) with Node 20+ and Python 3. If Node is missing, Claude will tell you how to get it.
+**Already have the kit?** Say: *"Pull the latest reference-video-kit and run setup again."*
 
-## 2. Make a video
+---
 
-In any Claude Code session:
+## 1. Replicate it
 
 ```
-/reference-video https://x.com/someone/status/123456
+/redraw-film https://www.instagram.com/reel/…
 ```
 
-Or just say it in words:
+Claude traces every drawing in the film and writes it back out as code. There are no picture files in the result. A 63-second film came out as
+945 drawings and about 4.4 million shapes, in under two minutes on a recent Mac.
 
-> Make a video like this one for us: https://www.linkedin.com/posts/... It's for the Bengaluru festival registrations, 9:16 for Reels.
+Why bother: you learn how the film is really built, shot by shot, before you make your own.
 
-Claude will:
-1. **Download** the reference video.
-2. **Break it down** scene by scene: timing, layout, motion, type and transitions.
-3. **Load the Peakst8 brand** from `brands/peakst8/`. The first time on a new machine, it re-downloads the logo and fonts from peakst8.club automatically.
-4. **Show you a storyboard**, mapping each scene of theirs to a Peakst8 scene. Reply "go" or ask for changes.
-5. **Build and render** the MP4, then give you a side-by-side with the reference.
+- Best on animation, illustration and bold graphics. Faces and fine texture turn into flat shapes.
+- Small captions come out soft. Ask Claude to set them again as real text.
+- **Replicas stay internal.** The film belongs to whoever made it. Step 2 is the one we post.
 
-The finished video goes to `projects/<name>/<name>.mp4`.
+HyperFrames also has its own `/reverse-any-video` skill, which rebuilds a video as an editable project. It needs a HyperFrames Pro plan.
 
-### Follow-ups you can ask for in plain English
-- "Make a 9:16 version for Reels"
-- "Cut it to 15 seconds"
-- "Change the headline in scene 2 to …"
-- "Add a voiceover"
-- "Use the same storyboard but with https://x.com/… as the style"
+## 2. Make it ours
+
+```
+/reference-video https://x.com/HyperFrames_/status/2110739016249848211 about Festival 2027
+```
+
+1. **Claude watches it** and notes every scene: timing, layout, motion, type, transitions.
+2. **You get a storyboard.** Reply **"go"**, or say what to change.
+3. **The MP4 lands in `projects/`**, with a picture of the reference and ours side by side.
+
+The Peakst8 colours, fonts, logo and voice are built in. For another brand, add its website: `… for https://ironman.com`.
+
+After that, just ask: *"Make a 9:16 version." "Cut it to 15 seconds." "Swap the headline to …"*
+
+## 3. Give notes on exact frames
+
+"The logo feels late" is hard to fix. **"0:04.5, logo should land here"** is easy. There are three ways to give notes like that.
+
+### A. Straight in Claude Code (fastest)
+
+```
+/frame-notes
+0:04.5 logo should land here, like the reference
+frame 210 wrong red, use the brand red
+0:06-0:08 too slow, match the reference
+```
+
+### B. Frame.io (best when several people review)
+
+1. Ask Claude for *"a review copy for Frame.io"*. You get one video with the reference and ours side by side, and the time and frame number printed underneath.
+2. Upload it to [Frame.io](https://frame.io). Pause on a frame and type your note. You can also draw on the frame, or drag the brackets to cover a stretch of time.
+3. Send reviewers a share link. They can open it without a Frame.io account.
+4. When the notes are in: **Comments tab → three-dot menu → export** as CSV or plain text.
+5. Drop that file into Claude Code and say *"fix these notes"*.
+
+Drawings don't come through in the export. If a drawing matters, use **Print Comments → save as PDF** and drop that in too.
+The free Frame.io plan covers 2 members, 2 projects and 2 GB. Check that your plan includes comment export.
+
+### C. HyperFrames Studio (point at the thing itself)
+
+For videos made in step 2. Open the project's `video` folder in the [HyperFrames Studio app](https://hyperframes.heygen.com/studio-app/existing-project) (needs a HeyGen sign-in).
+
+- Press **C** and click to pin a comment to a spot and a moment.
+- Press **D** to circle something.
+- Your notes collect under **Pending video edits**. Send them to Claude together.
+
+### What Claude does with the notes
+
+For each one it makes a picture of **the reference and ours at that exact frame**, plus just before and just after. It fixes the video, then makes the pictures again
+with the new version added, so you can see each note was really dealt with.
+
+---
+
+## Which should I use?
+
+| I want to… | Use |
+|---|---|
+| Learn how a film is made | `/redraw-film` |
+| Make something we can post | `/reference-video` |
+| Fix small things myself, quickly | Notes in Claude Code, or HyperFrames Studio |
+| Get notes from Marketing, a partner or an editor | Frame.io |
+| Review footage from a shoot | Frame.io |
 
 ## Good to know
 
 | | |
 |---|---|
-| **What gets copied** | The *format*: pacing, structure, layout, motion style. **Not** their footage, logo, music, voice or words. Our video uses only our brand's assets and new copy. |
-| **Links that won't download** | Private posts, or LinkedIn posts that need a login. Save or screen-record the video and drop the file into Claude instead. |
-| **Speed** | Plan on **1–2 hours** per video, mostly hands-off. A 35 s test took ~2 h: ~50 min of breakdown and storyboarding, ~25 min of building, ~15 min of rendering. You only step in once, to approve the storyboard. The first video with speech also downloads a 640 MB speech model, once. |
-| **Music** | No offline music library. Drop your own .mp3 into the chat, or sign in to HeyGen for its catalog. Otherwise the video ships silent. |
-| **People in videos** | Use real, approved Peakst8 community photos or event footage only. Drop them in the chat (or in `brands/peakst8/assets/photos/`). No stock models or AI faces passed off as members. |
-| **Brand notes** | `brands/peakst8/BRAND.md` is the single source of truth. Edit it (or ask Claude to) when the brand changes, and commit, so everyone gets the update. |
-| **Editing by hand (optional)** | `npx hyperframes preview` opens a live timeline in the browser. You never need it, but it's there. |
+| **What we copy in step 2** | The format: pacing, layout, motion, structure. Never their footage, logo, music, voice or words. |
+| **Links that won't download** | LinkedIn and private or login-only posts often refuse. Save or screen-record the video and drop the file into the chat. |
+| **How long it takes** | Replica: a few minutes. Our version: 1 to 2 hours for a 30–60 second video, mostly rendering in the background. |
+| **Music** | Your own track (drop in an `.mp3`), a HeyGen login for generated music, or silent. |
+| **People on camera** | Give Claude your own clips or photos. It won't reuse the people in the reference. |
+| **Brand notes** | Saved in `brands/<brand>/BRAND.md`. Fix anything Claude got wrong once, and every later video uses it. |
 
 ## What's in the repo
 
 ```
-.claude/skills/reference-video/SKILL.md   the playbook Claude follows (edit it to change house rules)
-scripts/fetch-reference.sh                link → reference.mp4 (yt-dlp)
-scripts/analyze-reference.mjs             reference.mp4 → scene cuts, frames, timed contact sheets, audio
-scripts/brand-sheets.mjs                  captured site → screenshot sheet + logo candidates on light/dark
-scripts/compare.sh                        reference vs ours, side by side across the whole video
-scripts/env.sh                            puts the kit's ffmpeg / yt-dlp / hyperframes on PATH
-setup.sh                                  one-time install
-brands/peakst8/BRAND.md                   the Peakst8 brand: logo, looks, colours, fonts, voice, real lines
-projects/                                 one folder per video (git-ignored)
+.claude/skills/redraw-film/      step 1, the replica
+.claude/skills/reference-video/  step 2, our version
+.claude/skills/frame-notes/      step 3, the notes
+brands/peakst8/BRAND.md          Peakst8 colours, fonts, logo, voice
+scripts/redraw.mjs               film → code
+scripts/review-copy.sh           the side-by-side copy for Frame.io
+scripts/frame-notes.mjs          notes → pictures at the exact frame
+scripts/                         download, scene breakdown, comparison
+projects/                        your videos (stays on your machine, not in git)
 ```
-
-## Share it with the team
-
-Paste this into Slack or WhatsApp:
-
-> 🎬 **Make Peakst8 videos from any video you like, straight from Claude Code.**
-> 1. Open Claude Code and paste: *Clone https://github.com/arth6025/reference-video-kit and set it up.*
-> 2. Start a new Claude Code session.
-> 3. Paste any X / LinkedIn / YouTube / Instagram video link: `/reference-video https://x.com/…`
-> 4. Approve the storyboard Claude shows you. The MP4 lands in `projects/`.
->
-> Details: https://github.com/arth6025/reference-video-kit
-
-House rules (default length, aspect ratio, tone, what never to do) live in `.claude/skills/reference-video/SKILL.md` and `brands/peakst8/BRAND.md`.
-Change them in one place, push, and everyone's next video follows them.
 
 ## Troubleshooting
 
-- **`/reference-video` doesn't appear**: start a new Claude Code session. If it's still missing, ask Claude to re-run `setup.sh` in the kit folder.
-- **Anything else**: tell Claude what happened. It can run `npx hyperframes doctor` and fix things itself.
+- **A command isn't found:** run setup, then restart Claude Code.
+- **"Node 20+ is required":** install the LTS from [nodejs.org](https://nodejs.org) and run setup again.
+- **"DOWNLOAD_FAILED":** the post is private or login-only. Save the video and drop the file in.
+- **"NO_TIMES_FOUND":** the notes have no times. Add one to each line, like `0:04.5`.
+- Anything else: tell Claude what happened. It can read the kit and fix most things itself.
+
+Built on [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0), [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org).

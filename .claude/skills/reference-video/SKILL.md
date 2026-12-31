@@ -12,6 +12,9 @@ and show progress as plain milestones ("Downloaded ✓ · Broke it into 10 scene
 
 Kit root = the folder containing this repo's `setup.sh` (call it `$KIT`). All work happens under `$KIT/projects/<slug>/`.
 
+If they want an exact replica to study, not our version, use **redraw-film** (`$KIT/.claude/skills/redraw-film/SKILL.md`) instead. The two work well in a row:
+replicate it to learn how it moves, then make ours.
+
 ## Rules that never bend
 
 - **Format, not content.** Copy the reference's *structure*: shot length, scene order, layout, motion, type scale, transitions, pacing, text density.
@@ -166,5 +169,7 @@ Reply with:
 - the MP4 path (and show it with SendUserFile when available), plus `side-by-side.jpg`;
 - 3 bullets: what we kept from the reference, what's ours, and what you would change with more time;
 - the follow-ups they can ask for in plain words: "make a 9:16 cut", "shorter, 15s", "swap the headline", "add a voiceover", "try a different reference".
+
+Then offer the review: "Want a copy for Frame.io?" Timed notes that come back go through the **frame-notes** skill (`$KIT/.claude/skills/frame-notes/SKILL.md`).
 
 For edits later, reopen `projects/<slug>/video` and follow /hyperframes (Studio preview is optional: `npx hyperframes preview`).
